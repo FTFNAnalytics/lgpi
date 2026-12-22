@@ -1,21 +1,7 @@
-# LGPI 2023–2024 walkthrough
+# Five-year LGPI walkthrough
 
-## 1. Start with the national picture
-
-Open the homepage. The directory includes 99 municipalities. Financial records cover 98 in each year. Frontier scored 79 municipalities for 2024, with seven tied at 32 out of 33. Scores measure the quality of financial disclosure.
-
-## 2. Show how scores changed
-
-Open Transparency and sort by largest gain. Strathcona County rose from 20 to 25. Filter for Regina. The 2026 comparison reports 30 in both years, while the original edition scored Regina at 25. Open its original score and switch years to see both sources. The index flags 20 such differences.
-
-## 3. Compare Calgary across years
-
-Open Compare and choose Calgary on both sides. Set A to 2023 and B to 2024. The score rose from 30 to 32, with the two additional points in the accounting award criterion. Open a city heading and inspect the revenue figures and source details below the scoring criteria.
-
-## 4. Inspect the limits
-
-Show Toronto debt or Charlottetown revenue. The application shows the source amount and holds the change for review. Hamilton had a published zero in 2023 and no transparency score in 2024. Its financial source remains unavailable in the imported Ontario returns.
-
-## 5. Browse by region
-
-Open Metrics. Choose total revenue, Quebec and 2023. Open Montréal and confirm the year stays selected. Its financial records are available even though Frontier excluded Quebec from both transparency editions. Finish on Coverage to see reported, provisional and missing records for each year.
+1. Open Coverage to show how 200 municipalities have figures across 2020–2024. The directory also retains Hamilton through 2023. Compare the number with all seven amounts to the number with all seven accepted mappings.
+2. Search for Airdrie or Châteauguay. Select 2021 for a 2020 comparison. Select an amount in the five-year table to open the source. Look at the annual change cards below it.
+3. In Metrics, select Quebec and total revenue. Switch from 2020 to 2022 to reveal annual changes. Open Montréal and confirm that 2022 stays selected. Use Compare to place 2020 and 2024 side by side for the same city.
+4. Open the 2024 Transparency Index. Sort by largest gain, then search for Regina. Frontier's later report compares 30 with 30. Its original 2023 score was 25. The 2020–2022 views omit archive rows with uncertain zero scores and components beyond their limits.
+5. Show Toronto's provisional debt and Charlottetown's provisional revenue. Both retain source amounts. Changes involving them are withheld. Return to Coverage and download the financial CSV.

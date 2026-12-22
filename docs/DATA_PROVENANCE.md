@@ -1,5 +1,7 @@
 # Data provenance and QA contract
 
+For current coverage and adjustments to earlier releases, see [the five-year source notes](FIVE_YEAR_COVERAGE.md).
+
 LGPI is being rebuilt as a source-backed data product. Every observation should be traceable through this chain:
 
 ```
