@@ -6,9 +6,9 @@ export default function MetricsPage() {
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">Financial data · 2023–2024</p>
+          <p className="eyebrow">Financial data · 2020–2024</p>
           <h1>Metric Explorer</h1>
-          <p>The old LGPI financial field structure has been reconstructed as a {metricCatalog.length}-metric catalogue. Choose a financial year and metric; values appear only after an official-source mapping is verified.</p>
+          <p>Explore {metricCatalog.length} financial measures by region and year. From 2021 onward, compare each year with the previous one in Canadian dollars and percent. Expand the source details for each figure.</p>
         </div>
       </section>
       <section className="section">

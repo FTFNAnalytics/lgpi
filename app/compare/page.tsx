@@ -5,9 +5,9 @@ export default function ComparePage() {
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">Side-by-side · 2023–2024</p>
+          <p className="eyebrow">Side-by-side · 2020–2024</p>
           <h1>Compare municipalities</h1>
-          <p>Compare published 2023 transparency components and source-mapped 2023 or 2024 financial observations. Each municipality can use a different financial year without collapsing service differences into a single fiscal verdict.</p>
+          <p>Choose a municipality and year for each column. Select the same city twice to compare its disclosure scores and financial statements over time.</p>
         </div>
       </section>
       <section className="section">

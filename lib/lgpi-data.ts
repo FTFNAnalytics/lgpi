@@ -1,23 +1,33 @@
-import alberta2023 from "@/data/2023/alberta.json";
-import bc2023 from "@/data/2023/bc.json";
-import ontario2023 from "@/data/2023/ontario.json";
-import quebec2023 from "@/data/2023/quebec.json";
-import prairies2023 from "@/data/2023/prairies.json";
-import atlanticTerritories2023 from "@/data/2023/atlantic_territories.json";
-import alberta2024 from "@/data/2024/alberta.json";
-import bc2024 from "@/data/2024/bc.json";
-import ontario2024 from "@/data/2024/ontario.json";
-import quebec2024 from "@/data/2024/quebec.json";
-import prairies2024 from "@/data/2024/prairies.json";
-import atlanticTerritories2024 from "@/data/2024/atlantic_territories.json";
+import { additions, archiveScores, archiveUrl, expandYear } from "./history";
+import alberta2023 from "../data/2023/alberta.json";
+import bc2023 from "../data/2023/bc.json";
+import ontario2023 from "../data/2023/ontario.json";
+import quebec2023 from "../data/2023/quebec.json";
+import prairies2023 from "../data/2023/prairies.json";
+import atlanticTerritories2023 from "../data/2023/atlantic_territories.json";
+import alberta2024 from "../data/2024/alberta.json";
+import bc2024 from "../data/2024/bc.json";
+import ontario2024 from "../data/2024/ontario.json";
+import quebec2024 from "../data/2024/quebec.json";
+import prairies2024 from "../data/2024/prairies.json";
+import atlanticTerritories2024 from "../data/2024/atlantic_territories.json";
 
+import scores2024 from "../data/2024/transparency.json";
+
+export const REPORT_2024_URL = "https://frontiercentre.org/wp-content/uploads/LGPI2026_NV2426_F1.pdf";
 export const REPORT_URL =
   "https://frontiercentre.org/wp-content/uploads/PR148_LGPI2025_JN0525_F1.pdf";
 
-export const TARGET_MUNICIPALITIES = 99;
-export const VERIFIED_TRANSPARENCY_TOTALS = 80;
-export const VERIFIED_COMPONENT_BREAKDOWNS = 73;
-export const QUEBEC_UNSCORED = 19;
+export const TARGET_MUNICIPALITIES = 99 + additions.length;
+export const availableFinancialYears = [2020, 2021, 2022, 2023, 2024] as const;
+export type FinancialYear = (typeof availableFinancialYears)[number];
+export function selectedYear(raw?: string): FinancialYear {
+  return availableFinancialYears.find(y => String(y) === raw) ?? 2024;
+}
+export function previousYear(year: FinancialYear) {
+  return availableFinancialYears.find(y => y === year - 1);
+}
+export const QUEBEC_UNSCORED = 19 + additions.filter(([, , code]) => code === "QC").length;
 
 export const provinceNames = {
   AB: "Alberta",
@@ -132,13 +142,13 @@ const transparencyRaw: RawTransparency[] = [
   ["whitby","Whitby","ON",[2,0,5,8,4,1,1,1,1,0],23],
   ["windsor","Windsor","ON",[1,0,6,8,4,0,0,1,2,0],22],
 
-  ["moncton","Moncton","NB",null,27],
-  ["fredericton","Fredericton","NB",null,24],
-  ["saint-john","Saint John","NB",null,24],
-  ["halifax","Halifax","NS",null,26],
-  ["st-johns","St. John's","NL",null,25],
-  ["charlottetown","Charlottetown","PE",null,20],
-  ["cape-breton","Cape Breton","NS",null,23],
+  ["moncton","Moncton","NB",[3,0,6,8,4,1,0,1,2,2],27],
+  ["fredericton","Fredericton","NB",[3,0,6,6,4,1,0,1,2,1],24],
+  ["saint-john","Saint John","NB",[1,0,6,8,4,1,0,1,2,1],24],
+  ["halifax","Halifax","NS",[2,0,7,8,4,1,1,1,2,0],26],
+  ["st-johns","St. John's","NL",[1,0,7,8,4,1,1,1,2,0],25],
+  ["charlottetown","Charlottetown","PE",[1,0,7,8,4,0,0,0,0,0],20],
+  ["cape-breton","Cape Breton","NS",[0,0,6,8,4,1,1,1,1,1],23],
 
   ["whitehorse","Whitehorse","YT",[2,2,8,8,4,1,1,1,2,2],31],
   ["yellowknife","Yellowknife","NT",[3,0,7,8,4,1,1,1,2,2],29],
@@ -150,7 +160,7 @@ export type TransparencyRecord = {
   name: string;
   province: ProvinceCode;
   provinceName: string;
-  year: 2023;
+  year: FinancialYear;
   score: number;
   components: number[] | null;
   verification: "report-table-total" | "report-table-components";
@@ -178,7 +188,7 @@ export type MunicipalityProfileRecord = {
   name: string;
   province: ProvinceCode;
   provinceName: string;
-  year: 2023;
+  year: FinancialYear;
   score: number | null;
   components: number[] | null;
   transparencyPublished: boolean;
@@ -187,6 +197,10 @@ export type MunicipalityProfileRecord = {
 };
 
 export const municipalities2023: MunicipalityProfileRecord[] = [
+  ...additions.map(([slug, name, province]) => ({
+    slug, name, province, provinceName: provinceNames[province], year: 2023 as const,
+    score: null, components: null, transparencyPublished: false, sourceUrl: null, sourceLabel: null,
+  })),
   ...transparency2023.map((record) => ({
     slug: record.slug,
     name: record.name,
@@ -213,8 +227,77 @@ export const municipalities2023: MunicipalityProfileRecord[] = [
   })),
 ].sort((a, b) => a.name.localeCompare(b.name));
 
-export function getMunicipality(slug: string) {
-  return municipalities2023.find((record) => record.slug === slug);
+export const VERIFIED_TRANSPARENCY_TOTALS = transparency2023.length;
+export const VERIFIED_COMPONENT_BREAKDOWNS = transparency2023.filter(row => row.components).length;
+
+// The tenth edition prints its own 2023 comparison column. Preserve the
+// ninth edition independently, even when the two source tables disagree.
+type PublishedComparison = {
+  page: number;
+  components: number[];
+  score: number;
+  prior: number;
+  change: number;
+};
+const regionalRows: Partial<Record<string, PublishedComparison>> = scores2024;
+
+export const municipalities2024: MunicipalityProfileRecord[] = municipalities2023.map(
+  ({ slug, name, province, provinceName }) => {
+    const row = regionalRows[slug];
+    return {
+      slug, name, province, provinceName, year: 2024,
+      score: row?.score ?? null,
+      components: row?.components ?? null,
+      transparencyPublished: Boolean(row),
+      sourceUrl: row ? REPORT_2024_URL + "#page=" + row.page : null,
+      sourceLabel: row ? "Frontier Centre — LGPI 2026, p. " + row.page : null,
+    };
+  },
+);
+
+function archivedMunicipalities(year: 2020 | 2021 | 2022): MunicipalityProfileRecord[] {
+  return municipalities2023.map(({ slug, name, province, provinceName }) => {
+    const values = archiveScores[year][slug];
+    const valid = values?.length === transparencyCriteria.length &&
+      values.every((n, i) => Number.isInteger(n) && n >= 0 && n <= transparencyCriteria[i].max);
+    const total = valid ? values.reduce((a, b) => a + b, 0) : null;
+    // An all-zero legacy row may be an empty placeholder. Keep it out of rankings.
+    return {
+      slug, name, province, provinceName, year, score: total || null,
+      components: total ? values : null, transparencyPublished: Boolean(total),
+      sourceUrl: values ? archiveUrl(year) : null, sourceLabel: "LGPI archive · " + year,
+    };
+  });
+}
+
+export const municipalitiesByYear = {
+  2020: archivedMunicipalities(2020), 2021: archivedMunicipalities(2021),
+  2022: archivedMunicipalities(2022), 2023: municipalities2023, 2024: municipalities2024,
+};
+export const transparencyByYear = {
+  2020: municipalitiesByYear[2020].filter(hasScore),
+  2021: municipalitiesByYear[2021].filter(hasScore),
+  2022: municipalitiesByYear[2022].filter(hasScore),
+  2023: municipalities2023.filter(hasScore), 2024: municipalities2024.filter(hasScore),
+};
+
+function hasScore(row: MunicipalityProfileRecord): row is MunicipalityProfileRecord & { score: number } {
+  return row.score !== null;
+}
+
+export function getMunicipality(slug: string, year: FinancialYear = 2024) {
+  return municipalitiesByYear[year].find((record) => record.slug === slug);
+}
+
+export function getScoreComparison(slug: string) {
+  const row = regionalRows[slug];
+  const original = getMunicipality(slug, 2023)?.score;
+  if (!row || original == null) return null;
+  return { prior: row.prior, change: row.change, original, differs: original !== row.prior };
+}
+
+export function formatPoints(change: number) {
+  return change > 0 ? "+" + change : String(change);
 }
 
 export function getComponentRows(record: { components: number[] | null }) {
@@ -321,7 +404,7 @@ export type ObservationStatus =
 
 export type FinancialObservation = {
   municipalitySlug: string;
-  year: 2023 | 2024;
+  year: FinancialYear;
   metric: string;
   valueThousands: number | null;
   status: ObservationStatus;
@@ -360,7 +443,7 @@ const prairiesFinancial2024 =
 const atlanticTerritoriesFinancial2024 =
   atlanticTerritories2024.observations as unknown as FinancialObservation[];
 
-export const financial2023: FinancialObservation[] = [
+const original2023: FinancialObservation[] = [
   ...albertaFinancial2023,
   ...bcFinancial2023,
   ...ontarioFinancial2023,
@@ -369,7 +452,7 @@ export const financial2023: FinancialObservation[] = [
   ...atlanticTerritoriesFinancial2023,
 ];
 
-export const financial2024: FinancialObservation[] = [
+const original2024: FinancialObservation[] = [
   ...albertaFinancial2024,
   ...bcFinancial2024,
   ...ontarioFinancial2024,
@@ -378,13 +461,23 @@ export const financial2024: FinancialObservation[] = [
   ...atlanticTerritoriesFinancial2024,
 ];
 
-export const financialByYear: Record<2023 | 2024, FinancialObservation[]> = {
-  2023: financial2023,
-  2024: financial2024,
+export const financialByYear = {
+  2020: expandYear(2020), 2021: expandYear(2021), 2022: expandYear(2022),
+  2023: expandYear(2023, original2023), 2024: expandYear(2024, original2024),
 };
+export const financial2023 = financialByYear[2023];
+export const financial2024 = financialByYear[2024];
 
-export const availableFinancialYears = [2023, 2024] as const;
-export type FinancialYear = (typeof availableFinancialYears)[number];
+const cityIndex = new Map<string, FinancialObservation[]>();
+const metricIndex = new Map<string, FinancialObservation>();
+for (const year of availableFinancialYears) {
+  for (const row of financialByYear[year]) {
+    const key = year + "/" + row.municipalitySlug;
+    if (!cityIndex.has(key)) cityIndex.set(key, []);
+    cityIndex.get(key)!.push(row);
+    metricIndex.set(key + "/" + row.metric, row);
+  }
+}
 
 export const alberta2023MunicipalityContext = alberta2023.municipalities;
 export const bc2023MunicipalityContext = bc2023.municipalities;
@@ -407,19 +500,30 @@ export function getOntarioMunicipalityContext(slug: string) {
 export const ontario2024SourceUnavailable = ontario2024.sourceUnavailableMunicipalities;
 
 export function getFinancialSourceUnavailable(slug: string, year: FinancialYear = 2024) {
-  const sourceUnavailable = year === 2024 ? ontario2024SourceUnavailable : ontario2023SourceUnavailable;
+  const sourceUnavailable = year === 2024 ? ontario2024SourceUnavailable : [];
   return sourceUnavailable.find((record) => record.slug === slug);
 }
 
 export function getFinancialObservations(slug: string, year: FinancialYear = 2024) {
-  return financialByYear[year].filter((observation) => observation.municipalitySlug === slug);
+  return cityIndex.get(year + "/" + slug) ?? [];
 }
 
 export function getFinancialObservation(slug: string, year: FinancialYear, metric: string) {
-  return financialByYear[year].find(
-    (observation) => observation.municipalitySlug === slug && observation.metric === metric,
-  );
+  return metricIndex.get(year + "/" + slug + "/" + metric);
 }
+
+export const historyMetrics = [
+  "total_revenue", "total_expenditure", "capital_assets", "long_term_debt",
+  "financial_assets_total", "financial_liabilities_total", "net_financial_assets",
+];
+
+export function numericCoverage(slug: string, year: FinancialYear) {
+  return historyMetrics.filter(metric => Number.isFinite(getFinancialObservation(slug, year, metric)?.valueThousands)).length;
+}
+
+export const fullHistories = municipalities2023.filter(city =>
+  availableFinancialYears.every(year => numericCoverage(city.slug, year) === historyMetrics.length)
+);
 
 export function getMetricDefinition(key: string) {
   return metricCatalog.find((metric) => metric.key === key);
@@ -436,7 +540,7 @@ export function formatThousands(value: number | null) {
 
 export function getFinancialSummary(year: FinancialYear) {
   const observations = financialByYear[year];
-  const sourceUnavailable = year === 2024 ? ontario2024SourceUnavailable : ontario2023SourceUnavailable;
+  const sourceUnavailable = year === 2024 ? ontario2024SourceUnavailable : [];
   return {
     observationCount: observations.length,
     reportedCount: observations.filter((observation) => observation.status === "reported").length,
@@ -459,7 +563,7 @@ export const financialSourceUnavailableCount = financialSummary2023.sourceUnavai
 
 export function getFinancialCoverageByProvince(year: FinancialYear) {
   const observationsForYear = financialByYear[year];
-  const sourceUnavailableForYear = year === 2024 ? ontario2024SourceUnavailable : ontario2023SourceUnavailable;
+  const sourceUnavailableForYear = year === 2024 ? ontario2024SourceUnavailable : [];
   return Object.entries(provinceNames).map(([province, name]) => {
     const municipalitySlugs = municipalities2023
       .filter((record) => record.province === province)
@@ -492,6 +596,6 @@ export const financialCoverageByProvince2024 = getFinancialCoverageByProvince(20
 
 export const coverageByProvince = Object.entries(provinceNames).map(([province, name]) => {
   const verified = transparency2023.filter((record) => record.province === province).length;
-  const expected = province === "QC" ? QUEBEC_UNSCORED : verified;
+  const expected = municipalities2023.filter(row => row.province === province).length;
   return { province: province as ProvinceCode, name, verified, expected };
 });
