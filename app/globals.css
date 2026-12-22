@@ -472,3 +472,26 @@ input, select {
 @media (max-width: 380px) {
   .yoy-values, .comparison-values { grid-template-columns: 1fr; }
 }
+
+.index-note { margin: 30px 0 16px; }
+.index-note h2 { margin-bottom: 8px; }
+.index-note p { margin: 0; max-width: 78ch; }
+.index-table td { vertical-align: middle; font-variant-numeric: tabular-nums; }
+.index-table small { display: block; color: #526170; }
+.index-table .chip { white-space: nowrap; }
+.score-track { max-width: 160px; height: 5px; margin-top: 4px; background: #e6e3dd; }
+.score-track div { background: var(--good); height: 100%; }
+@media (min-width: 850px) {
+  .index-filters, .metric-filters { grid-template-columns: minmax(0, 1fr) 265px 180px; }
+}
+@media (max-width: 849px) {
+  .index-filters, .metric-filters { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .index-table { table-layout: fixed; }
+  .index-table th, .index-table td { padding: 10px 4px; font-size: .78rem; overflow-wrap: anywhere; }
+  .index-table th { font-size: .61rem; letter-spacing: 0; }
+  .index-table th:first-child { width: 34%; }
+  .index-table .score { font-size: 1rem; }
+  .index-table .chip { padding: 0 5px; }
+}

@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FinancialValue } from "@/components/financial-value";
 import { coreMetricKeys } from "@/lib/financial-comparison";
 import {
   availableFinancialYears,
   FinancialYear,
-  getComponentRows,
+  getMunicipality,
+  transparencyCriteria,
+  getScoreComparison,
   getFinancialObservations,
   getFinancialSourceUnavailable,
   getMetricDefinition,
@@ -19,19 +22,13 @@ export function CompareTool() {
   const [rightSlug, setRightSlug] = useState("edmonton");
   const [leftYear, setLeftYear] = useState<FinancialYear>(2024);
   const [rightYear, setRightYear] = useState<FinancialYear>(2024);
-  const left = municipalities2023.find((record) => record.slug === leftSlug)!;
-  const right = municipalities2023.find((record) => record.slug === rightSlug)!;
-
-  const componentRows = useMemo(() => {
-    const a = getComponentRows(left);
-    const b = getComponentRows(right);
-    return a.map((row, index) => ({
-      label: row.label,
-      max: row.max,
-      left: row.value,
-      right: b[index]?.value ?? null,
-    }));
-  }, [left, right]);
+  const left = getMunicipality(leftSlug, leftYear)!;
+  const right = getMunicipality(rightSlug, rightYear)!;
+  const componentRows = transparencyCriteria.map((row, index) => ({
+    ...row,
+    left: left.components?.[index] ?? "—",
+    right: right.components?.[index] ?? "—",
+  }));
 
   const financialRows = useMemo(() => {
     const a = getFinancialObservations(leftSlug, leftYear);
@@ -89,32 +86,32 @@ export function CompareTool() {
         </div>
       </div>
 
-      <div className="stat-grid" style={{ marginTop: 24 }}>
-        <div className="stat"><strong>{leftYear}</strong><span>{left.name} financial year</span></div>
-        <div className="stat"><strong>{rightYear}</strong><span>{right.name} financial year</span></div>
-        <div className="stat"><strong>{!left.transparencyPublished ? "—" : left.components ? "10/10" : "Total"}</strong><span>{left.name} component evidence</span></div>
-        <div className="stat"><strong>{!right.transparencyPublished ? "—" : right.components ? "10/10" : "Total"}</strong><span>{right.name} component evidence</span></div>
+      <h2 style={{ marginTop: 38 }}>Transparency components</h2>
+      <p className="metric-meta">Each column uses the score originally published for the selected year. A dash means Frontier excluded that municipality.</p>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Criterion</th>
+            {[left, right].map((city, i) => (
+              <th key={i}><Link href={"/cities/" + city.slug + "?year=" + city.year}>{city.name} · {city.year}</Link></th>
+            ))}
+            <th>Maximum</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Transparency score</strong></td>
+              <td className="score">{left.score ?? "—"}</td><td className="score">{right.score ?? "—"}</td>
+              <td className="score">33</td></tr>
+            {componentRows.map(row => (
+              <tr key={row.key}>
+                <td>{row.label}</td><td>{row.left}</td><td>{row.right}</td><td>{row.max}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-
-      <h2 style={{ marginTop: 38 }}>2023 transparency components</h2>
-      <p className="metric-meta">Published 2023 evidence stays fixed when financial years change.</p>
-      {componentRows.length && right.components ? (
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Criterion</th><th>{left.name}</th><th>{right.name}</th><th>Maximum</th></tr></thead>
-            <tbody>
-              {componentRows.map((row) => (
-                <tr key={row.label}>
-                  <td>{row.label}</td>
-                  <td><strong>{row.left}</strong></td>
-                  <td><strong>{row.right}</strong></td>
-                  <td>{row.max}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : <div className="empty-state">Published component scoring is unavailable for one or both selected municipalities. Quebec was not scored in the published 2023 LGPI edition.</div>}
+      {leftYear !== rightYear && [left, right].some(city => getScoreComparison(city.slug)?.differs) && (
+        <p className="notice">Frontier used a different 2023 baseline for at least one of these municipalities in its 2026 report.{" "}
+          <Link href="/transparency?year=2024">See the published changes</Link>.
+        </p>
+      )}
 
       <h2 style={{ marginTop: 38 }}>Financial comparison</h2>
       <div className="notice" style={{ marginBottom: 16 }}>

@@ -4,14 +4,14 @@
 
 The rebuild now contains a two-year financial history across the complete **99-municipality LGPI universe**.
 
-- Published transparency layer: 80 non-Quebec scores from the Frontier edition based on 2023 statements.
+- Frontier published 80 transparency scores for 2023 and 79 for 2024, each with ten criteria.
 - 2023 financial layer: 2,981 observations across 98 municipalities; Hamilton source-unavailable.
 - 2024 financial layer: 2,987 observations across 98 municipalities; Hamilton source-unavailable.
 - 19 Quebec municipalities have both 2023 and 2024 MAMH financial profiles and remain transparency-unscored exactly as published.
 - The 56-field legacy financial catalogue is stable across years.
 - City profiles have a 2023 / 2024 year strip plus compact year-over-year core metrics.
 - Compare supports independent year selection for each municipality.
-- Metric Explorer supports year selection.
+- Metric Explorer supports metric, region and year selection.
 - Every financial observation preserves source, source concept/code, mapping method and review state.
 - Trend and Compare values expose review states and expandable evidence. Only accepted mappings produce year-over-year changes; missing or pending-review values do not.
 - The 2,987 records include 2,674 accepted mappings, 197 pending-review mappings and 116 explicit not-reported observations; the record count is not a count of accepted numeric values.
@@ -41,7 +41,7 @@ The rebuild preserves that pattern and adds:
 
 ## Methodology boundary
 
-- Transparency remains the published 2023 index; no 2024 transparency score is inferred.
+- For 2024 changes, use the later report’s 2023 column. Keep the 2023 edition intact and flag all 20 differing scores.
 - Missing data is never converted to zero.
 - Pending-review mappings remain explicit.
 - Per-household and provincial-average calculations remain gated until the historical Statistics Canada dwelling-denominator convention is reproduced by year.

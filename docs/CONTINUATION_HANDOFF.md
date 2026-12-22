@@ -1,5 +1,7 @@
 # LGPI continuation checkpoint
 
+This page records the historical PR #11 checkpoint. For the subsequent November 2026 publication and the updated presentation, see [data provenance](DATA_PROVENANCE.md) and the [walkthrough](PRESENTATION_RUN_OF_SHOW.md).
+
 ## Recovery
 
 The linked chat stopped its visible completion notes at presentation commit `259eff630df5e247de9d91799c99cfb07c8215f2`. The repository had subsequently advanced to `b98cdb5a4a3cd0c15f954ea87d13b3b2f24bf0a9`, merging [PR #10](https://github.com/FTFNAnalytics/lgpi/pull/10), **Add 2024 financial data and year-over-year views**. The main-branch CI run for that commit succeeded.

@@ -10,10 +10,12 @@ import {
   getMetricDefinition,
   metricCatalog,
   municipalities2023,
+  provinceNames,
 } from "@/lib/lgpi-data";
 
 export function MetricExplorer() {
   const [year, setYear] = useState<FinancialYear>(2024);
+  const [region, setRegion] = useState("ALL");
   const seededMetric = financialByYear[2024][0]?.metric ?? metricCatalog[0].key;
   const [metric, setMetric] = useState(seededMetric);
 
@@ -24,20 +26,28 @@ export function MetricExplorer() {
         observation,
         municipality: municipalities2023.find((record) => record.slug === observation.municipalitySlug),
       }))
+      .filter(row => region === "ALL" || row.municipality?.province === region)
       .sort((a, b) => (b.observation.valueThousands ?? -Infinity) - (a.observation.valueThousands ?? -Infinity))
-  ), [metric, year]);
+  ), [metric, year, region]);
 
   const definition = getMetricDefinition(metric);
 
   return (
     <>
-      <div className="two-col">
+      <div className="filters metric-filters">
         <label>
           <span className="eyebrow">Legacy LGPI metric</span>
           <select value={metric} onChange={(event) => setMetric(event.target.value)}>
             {metricCatalog.map((item) => (
               <option key={item.key} value={item.key}>{item.section} — {item.label}</option>
             ))}
+          </select>
+        </label>
+        <label>
+          <span className="eyebrow">Region</span>
+          <select value={region} onChange={event => setRegion(event.target.value)}>
+            <option value="ALL">Canada</option>
+            {Object.entries(provinceNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
         <label>
@@ -71,7 +81,7 @@ export function MetricExplorer() {
         </div>
       ) : (
         <div className="empty-state">
-          This metric is part of the reconstructed LGPI field catalogue, but no {year} observation has passed source mapping yet.
+          No {year} records for this metric in the selected region.
         </div>
       )}
     </>

@@ -1,15 +1,15 @@
 # LGPI 2023–2024 Reconstruction
 
-A pitch-ready, source-cited reconstruction of Canada's Local Government Performance Index (LGPI), with published 2023 transparency scoring and official financial-source coverage for 2023 and 2024.
+A pitch-ready, source-cited reconstruction of Canada's Local Government Performance Index (LGPI), with published 2023 and 2024 transparency scores and official financial-source coverage for 2023 and 2024.
 
 This project starts by faithfully reproducing the published LGPI transparency methodology and legacy financial field structure, then improves the product layer with modern navigation, explicit provenance, coverage reporting, QA states, and a maintainable ingestion model.
 
 ## What works now
 
 - Modern Next.js frontend.
-- 2023 Transparency Index explorer.
+- 2023 and 2024 Transparency Index explorer.
 - All 80 transparency scores published for non-Quebec municipalities in the 2023 edition are loaded.
-- 73 municipality records with all ten transparency components.
+- All 79 transparency scores for 2024. Both editions have all ten components for every scored municipality.
 - Municipality profile pages for the full 99-city LGPI universe, including Quebec as explicitly transparency-unscored.
 - Side-by-side comparison.
 - Reconstructed legacy financial metric catalogue.
@@ -25,18 +25,21 @@ This project starts by faithfully reproducing the published LGPI transparency me
 | --- | ---: |
 | Published municipality universe | 99 |
 | Published 2023 transparency scores loaded | 80 / 80 non-Quebec scores |
-| Full component breakdowns | 73 |
+| Published 2024 transparency scores | 79 |
+| Full component breakdowns | 80 in 2023 and 79 in 2024 |
 | Quebec municipalities unscored in the published report | 19 |
 | Legacy financial fields reconstructed | 56 |
 | Official 2023 financial observations | 2,981 |
 | Official 2024 financial observations | 2,987 |
 
-The transparency data is reconstructed from Frontier Centre's 2025 LGPI publication, which assesses 2023 municipal financial statements. That report explicitly omits transparency scores for Quebec, so Quebec municipalities are treated as unscored rather than missing or zero. The financial layers for 2023 and 2024 are rebuilt independently from official municipal and provincial sources. Alberta is generated from the province's standardized FIR/SIR workbook, British Columbia from standardized provincial financial schedules, Ontario from FIR by-schedule archives, and Quebec from MAMH's 2023 audited-report open-data workbook. Regina, Saskatoon, Winnipeg, Atlantic Canada and the territories are mapped from official audited municipal statements. Hamilton is retained as source-unavailable because its 2023 FIR is not available in Ontario's provincial system.
+The [2025 report](https://frontiercentre.org/wp-content/uploads/PR148_LGPI2025_JN0525_F1.pdf) covers 2023 statements and the [2026 report](https://frontiercentre.org/wp-content/uploads/LGPI2026_NV2426_F1.pdf) covers 2024. Both omit Quebec. Hamilton received zero points in 2023 and was excluded for 2024. The 2024 view retains the later report’s comparison column and flags 20 differences from the original 2023 edition. See [data provenance](docs/DATA_PROVENANCE.md).
+
+ The financial layers for 2023 and 2024 are rebuilt independently from official municipal and provincial sources. Alberta is generated from the province's standardized FIR/SIR workbook, British Columbia from standardized provincial financial schedules, Ontario from FIR by-schedule archives, and Quebec from MAMH's 2023 audited-report open-data workbook. Regina, Saskatoon, Winnipeg, Atlantic Canada and the territories are mapped from official audited municipal statements. Hamilton is retained as source-unavailable because its 2023 FIR is not available in Ontario's provincial system.
 
 ## Product routes
 
 - `/` — overview and municipality search
-- `/transparency` — sortable/filterable 2023 index
+- `/transparency` — sortable, filterable 2023 and 2024 index
 - `/cities` — municipality directory
 - `/cities/[slug]` — evidence-backed municipality profile
 - `/coverage` — national reconstruction status and source coverage

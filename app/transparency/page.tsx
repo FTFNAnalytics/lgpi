@@ -1,38 +1,40 @@
 import { TransparencyTable } from "@/components/transparency-table";
-import {
-  REPORT_URL,
-  TARGET_MUNICIPALITIES,
-  VERIFIED_COMPONENT_BREAKDOWNS,
-  VERIFIED_TRANSPARENCY_TOTALS,
-} from "@/lib/lgpi-data";
+import { YearStrip } from "@/components/year-strip";
+import { REPORT_URL, REPORT_2024_URL, transparencyByYear, getScoreComparison } from "@/lib/lgpi-data";
 
-export default function TransparencyPage() {
+export default async function TransparencyPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
+  const year = (await searchParams).year === "2023" ? 2023 : 2024;
+  const scores = transparencyByYear[year];
+  const changes = scores.map(row => getScoreComparison(row.slug)?.change);
+  const average = scores.reduce((sum, row) => sum + row.score, 0) / scores.length;
   return (
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">LGPI · fiscal year 2023</p>
+          <p className="eyebrow">Frontier Centre · {year + 2} edition</p>
           <h1>Transparency Index</h1>
-          <p>
-            Reconstructed from the published 2025 LGPI report, which assesses municipal financial reporting for 2023 using a 33-point framework.
-          </p>
+          <p>How clearly did municipalities report their {year} finances? Ten criteria measure the quality and accessibility of financial reporting on a 33-point scale.</p>
         </div>
       </section>
-      <section className="section">
+      <YearStrip year={year} path="/transparency" />
+      <section className="section tight">
         <div className="shell">
           <div className="stat-grid">
-            <div className="stat"><strong>{VERIFIED_TRANSPARENCY_TOTALS}</strong><span>published municipality scores loaded</span></div>
-            <div className="stat"><strong>{VERIFIED_COMPONENT_BREAKDOWNS}</strong><span>full component breakdowns loaded</span></div>
-            <div className="stat"><strong>{TARGET_MUNICIPALITIES - VERIFIED_TRANSPARENCY_TOTALS}</strong><span>Quebec municipalities not scored in the published report</span></div>
-            <div className="stat"><strong>33</strong><span>maximum possible score</span></div>
+            <div className="stat"><strong>{scores.length}</strong><span>municipalities scored in {year}</span></div>
+            <div className="stat"><strong>{average.toFixed(2)}</strong><span>average score out of 33</span></div>
+            <div className="stat"><strong>{Math.max(...scores.map(row => row.score))}</strong><span>highest score out of 33</span></div>
+            <div className="stat"><strong>{Math.min(...scores.map(row => row.score))}</strong><span>lowest score out of 33</span></div>
           </div>
-          <div className="notice" style={{ marginTop: 24 }}>
-            <strong>Interpretation:</strong> this is a financial-reporting transparency measure, not a fiscal-health or government-performance verdict. A municipality can report clearly and still face fiscal challenges.
-          </div>
-          <TransparencyTable />
-          <p style={{ color: "#65717c", marginTop: 22 }}>
-            Primary reconstruction source: <a href={REPORT_URL} target="_blank" rel="noreferrer"><strong>Frontier Centre LGPI 2025 report ↗</strong></a>
+          {year === 2024 && (
+            <div className="index-note">
+              <h2>{changes.filter(n => n && n > 0).length} improved, {changes.filter(n => n === 0).length} held steady, {changes.filter(n => n && n < 0).length} declined</h2>
+              <p>Point changes use the 2023 column in Frontier’s 2026 report. Where that column differs from the original 2023 score, both figures appear below.</p>
+            </div>
+          )}
+          <p>Frontier excluded Quebec’s 19 municipalities{year === 2024 ? " and Hamilton" : ""} from this edition.{" "}
+            <a className="source-link" href={year === 2024 ? REPORT_2024_URL : REPORT_URL} target="_blank" rel="noreferrer">Open the {year + 2} report ↗</a>
           </p>
+          <TransparencyTable year={year} />
         </div>
       </section>
     </main>

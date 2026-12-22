@@ -1,13 +1,17 @@
+import { YearStrip } from "@/components/year-strip";
 import Link from "next/link";
 import {
-  financialSummary2024,
-  municipalities2023,
+  getFinancialSummary,
+  municipalitiesByYear,
   provinceNames,
   TARGET_MUNICIPALITIES,
 } from "@/lib/lgpi-data";
 
-export default function CitiesPage() {
-  const provinces = [...new Set(municipalities2023.map((record) => record.province))].sort();
+export default async function CitiesPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
+  const year = (await searchParams).year === "2023" ? 2023 : 2024;
+  const municipalities = municipalitiesByYear[year];
+  const summary = getFinancialSummary(year);
+  const provinces = [...new Set(municipalities.map((record) => record.province))].sort();
 
   return (
     <main>
@@ -15,19 +19,20 @@ export default function CitiesPage() {
         <div className="shell">
           <p className="eyebrow">2023–2024 municipal profiles</p>
           <h1>Explore cities</h1>
-          <p>Browse the complete LGPI municipality universe. Each profile separates the published 2023 transparency index from year-selectable 2023 and 2024 official-source financial data.</p>
+          <p>Browse financial statements and transparency scores by province or territory. Choose a year to open each profile in that year.</p>
         </div>
       </section>
+      <YearStrip year={year} path="/cities" />
       <section className="section">
         <div className="shell">
           <div className="stat-grid" style={{ marginBottom: 42 }}>
             <div className="stat"><strong>{TARGET_MUNICIPALITIES}/99</strong><span>municipalities represented</span></div>
-            <div className="stat"><strong>{financialSummary2024.municipalitiesWithObservations}</strong><span>with 2024 financial observations</span></div>
-            <div className="stat"><strong>{financialSummary2024.observationCount.toLocaleString("en-CA")}</strong><span>source-backed 2024 observations</span></div>
-            <div className="stat"><strong>2023–24</strong><span>financial years available</span></div>
+            <div className="stat"><strong>{summary.municipalitiesWithObservations}</strong><span>with {year} financial observations</span></div>
+            <div className="stat"><strong>{summary.observationCount.toLocaleString("en-CA")}</strong><span>{year} financial records</span></div>
+            <div className="stat"><strong>{municipalities.filter(row => row.transparencyPublished).length}</strong><span>{year} transparency scores</span></div>
           </div>
           {provinces.map((province) => {
-            const rows = municipalities2023
+            const rows = municipalities
               .filter((record) => record.province === province)
               .sort((a, b) => a.name.localeCompare(b.name));
             return (
@@ -38,7 +43,7 @@ export default function CitiesPage() {
                 </div>
                 <div className="city-list">
                   {rows.map((record) => (
-                    <Link className="city-link" href={"/cities/" + record.slug + "?year=2024"} key={record.slug}>
+                    <Link className="city-link" href={"/cities/" + record.slug + "?year=" + year} key={record.slug}>
                       <strong>{record.name}</strong>
                       <span>{record.score === null ? "Transparency unscored" : `${record.score}/33`}</span>
                     </Link>
@@ -48,7 +53,7 @@ export default function CitiesPage() {
             );
           })}
           <div className="notice">
-            <strong>Quebec:</strong> all 19 LGPI municipalities have 2023 and 2024 financial profiles from MAMH. The published LGPI report omitted Quebec transparency scoring, so those profiles remain unscored rather than zero.
+            Frontier excluded Quebec from both transparency editions and Hamilton from 2024. All 19 Quebec municipalities have financial records in both years.
           </div>
         </div>
       </section>

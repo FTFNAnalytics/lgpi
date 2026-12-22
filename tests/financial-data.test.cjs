@@ -99,9 +99,59 @@ test('real imported review flags survive the 2024 integration', () => {
   }
 });
 
-test('financial update never creates 2024 transparency scores or Quebec scores', () => {
+test('2023 scores preserve the original reporting year and exclusions', () => {
   assert.ok(municipalities2023.every(row => row.year === 2023));
   const quebec = municipalities2023.filter(row => row.province === 'QC');
   assert.equal(quebec.length, 19);
   assert.ok(quebec.every(row => row.score === null && !row.transparencyPublished));
+});
+
+const {
+  municipalitiesByYear, transparencyByYear, transparencyCriteria,
+  getScoreComparison, getMunicipality, REPORT_2024_URL,
+} = require('../.test-build/lib/lgpi-data.js');
+
+test('both report editions reconcile every score to ten bounded components', () => {
+  for (const year of [2023, 2024]) {
+    const rows = municipalitiesByYear[year];
+    assert.equal(new Set(rows.map(row => row.slug)).size, 99);
+    assert.equal(transparencyByYear[year].length, year === 2024 ? 79 : 80);
+    for (const row of rows) {
+      assert.equal(row.year, year);
+      if (row.province === 'QC' || (row.slug === 'hamilton' && year === 2024)) {
+        assert.equal(row.score, null);
+        assert.equal(row.components, null);
+        assert.equal(row.transparencyPublished, false);
+        continue;
+      }
+      assert.equal(row.components.length, 10);
+      row.components.forEach((n, i) => assert.ok(Number.isInteger(n) && n >= 0 && n <= transparencyCriteria[i].max));
+      assert.equal(row.components.reduce((a, b) => a + b), row.score, row.slug);
+      if (year === 2024) assert.ok(row.sourceUrl.startsWith(REPORT_2024_URL + '#page='));
+    }
+  }
+  assert.equal(getMunicipality('hamilton', 2023).score, 0);
+  assert.equal(getScoreComparison('hamilton'), null);
+  assert.equal(getScoreComparison('montreal'), null);
+});
+
+test('2026 regional tables retain their own baselines, changes and national totals', () => {
+  const rows = transparencyByYear[2024];
+  const source = require('../data/2024/transparency.json');
+  assert.equal(Object.keys(source).length, 79);
+  const changes = rows.map(row => {
+    const comparison = getScoreComparison(row.slug);
+    assert.equal(row.score - comparison.prior, comparison.change, row.slug);
+    return comparison;
+  });
+  assert.equal(rows.reduce((sum, row) => sum + row.score, 0), 2160);
+  assert.deepEqual(rows.filter(r => r.score === 32).map(r => r.slug).sort(),
+    ['burnaby', 'calgary', 'coquitlam', 'edmonton', 'markham', 'mississauga', 'vancouver']);
+  assert.equal(changes.filter(c => c.differs).length, 20);
+  assert.equal(changes.filter(c => c.change > 0).length, 20);
+  assert.equal(changes.filter(c => c.change === 0).length, 48);
+  assert.equal(changes.filter(c => c.change < 0).length, 11);
+  assert.equal(changes.reduce((sum, c) => sum + c.change, 0), 20);
+  assert.deepEqual(getScoreComparison('regina'), { original: 25, prior: 30, change: 0, differs: true });
+  assert.equal(getScoreComparison('niagara-falls').change, -2);
 });

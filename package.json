@@ -11,7 +11,7 @@
     "test:smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
-    "next": "15.5.27",
+    "next": "15.5.31",
     "react": "19.1.5",
     "react-dom": "19.1.5"
   },

@@ -1,11 +1,11 @@
+import { YearStrip } from "@/components/year-strip";
 import Link from "next/link";
 import {
   FinancialYear,
   getFinancialCoverageByProvince,
   getFinancialSummary,
   TARGET_MUNICIPALITIES,
-  VERIFIED_COMPONENT_BREAKDOWNS,
-  VERIFIED_TRANSPARENCY_TOTALS,
+  transparencyByYear,
 } from "@/lib/lgpi-data";
 
 export default async function CoveragePage({
@@ -16,6 +16,7 @@ export default async function CoveragePage({
   const query = await searchParams;
   const year: FinancialYear = Number(query.year) === 2023 ? 2023 : 2024;
   const summary = getFinancialSummary(year);
+  const scores = transparencyByYear[year];
   const coverage = getFinancialCoverageByProvince(year);
 
   return (
@@ -25,33 +26,12 @@ export default async function CoveragePage({
           <p className="eyebrow">2023–2024 reconstruction · national status</p>
           <h1>Coverage</h1>
           <p>
-            Both financial-source passes resolve the complete 99-municipality LGPI universe.
-            Switch years to inspect source availability and observation coverage without changing
-            the published 2023 transparency-score layer.
+            Switch years to see how many municipalities have financial records and how many received a published transparency score.
           </p>
         </div>
       </section>
 
-      <section className="year-nav-section">
-        <div className="shell">
-          <nav className="year-nav" aria-label="Coverage year">
-            <span className="year-nav-label">Financial year</span>
-            {[2023, 2024].map((item) => (
-              <Link
-                key={item}
-                href={"/coverage?year=" + item}
-                className={"year-tab " + (year === item ? "active" : "")}
-                aria-current={year === item ? "page" : undefined}
-              >
-                {item}
-              </Link>
-            ))}
-          </nav>
-          <p className="year-context-note">
-            Transparency remains the published 2023 LGPI index; this selector changes the financial-source coverage shown below.
-          </p>
-        </div>
-      </section>
+      <YearStrip year={year} path="/coverage" />
 
       <section className="section">
         <div className="shell">
@@ -69,8 +49,8 @@ export default async function CoveragePage({
               <span>source-backed {year} financial observations</span>
             </div>
             <div className="stat">
-              <strong>{VERIFIED_TRANSPARENCY_TOTALS}/80</strong>
-              <span>published 2023 non-Quebec transparency scores</span>
+              <strong>{scores.length}</strong>
+              <span>published {year} transparency scores</span>
             </div>
           </div>
 
@@ -89,7 +69,7 @@ export default async function CoveragePage({
               <div><strong>{summary.reportedCount.toLocaleString("en-CA")}</strong><span>reported / accepted mappings</span></div>
               <div><strong>{summary.pendingReviewCount.toLocaleString("en-CA")}</strong><span>explicit pending-review mappings</span></div>
               <div><strong>{summary.notReportedCount.toLocaleString("en-CA")}</strong><span>explicit not-reported observations</span></div>
-              <div><strong>{VERIFIED_COMPONENT_BREAKDOWNS}</strong><span>full 2023 transparency component breakdowns</span></div>
+              <div><strong>{scores.filter(row => row.components).length}</strong><span>full {year} transparency component breakdowns</span></div>
             </div>
           </div>
         </div>
@@ -140,7 +120,7 @@ export default async function CoveragePage({
           <div className="section-heading">
             <div>
               <p className="eyebrow">Deliberate boundaries</p>
-              <h2>What remains intentionally withheld</h2>
+              <h2>How to read the figures</h2>
             </div>
           </div>
           <div className="card-grid">
@@ -164,8 +144,7 @@ export default async function CoveragePage({
               <span className="chip good">Preserved</span>
               <h2 style={{ marginTop: 14 }}>Transparency year</h2>
               <p>
-                The latest public transparency edition identified is based on 2023 statements.
-                Financial data can advance to 2024 without inventing a 2024 transparency score.
+                Frontier excluded Quebec from both editions and Hamilton from 2024. The original 2023 table includes Hamilton with zero points.
               </p>
             </article>
           </div>

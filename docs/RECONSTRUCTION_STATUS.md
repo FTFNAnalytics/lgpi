@@ -6,8 +6,7 @@ Latest merged source pass: `b98cdb5` (2023–2024, PR #10). See [continuation ha
 
 - Target universe: 99 municipalities.
 - Published 2023 transparency scores loaded: 80 of 80 scores reported outside Quebec.
-- Verified component-level transparency records: 73.
-- Published total-only Atlantic records: 7.
+- Complete scoring breakdowns cover all 80 published scores for 2023 and all 79 for 2024.
 - Quebec municipalities without published transparency scores in this edition: 19 (the report explicitly omits Quebec scores).
 - Legacy financial field catalogue: reconstructed from the public LGPI site.
 - Alberta 2023 bulk financial import: 9 LGPI municipalities, 414 source-backed observations, generated from the official FIR/SIR workbook.
@@ -19,19 +18,16 @@ Latest merged source pass: `b98cdb5` (2023–2024, PR #10). See [continuation ha
 
 ## Transparency coverage
 
-Component tables are loaded for:
+The following counts cover both years except where indicated.
 
 - British Columbia: 17
 - Alberta: 9
 - Saskatchewan: 2
 - Manitoba: 1
-- Ontario: 41
+- Ontario: 41 in 2023 and 40 in 2024
 - Yukon: 1
 - Northwest Territories: 1
 - Nunavut: 1
-
-Published totals are loaded for:
-
 - New Brunswick: 3
 - Nova Scotia: 2
 - Newfoundland and Labrador: 1
@@ -74,4 +70,4 @@ Financial observations are now loaded for 98 municipalities. Hamilton is explici
 - Prairie audited reports: Regina, Saskatoon and Winnipeg, 98 observations.
 - Atlantic and territorial audited statements: 10 municipalities, 216 observations.
 - Total: 2,987 source-backed 2024 financial observations across 98 municipalities, with all 99 municipalities assigned a resolved data/source status.
-- Published transparency scoring remains the 2023 Frontier edition; no 2024 transparency score is inferred.
+- The 2026 Frontier edition scores 79 municipalities on 2024 reporting. See [data provenance](DATA_PROVENANCE.md) for the comparison rules.
