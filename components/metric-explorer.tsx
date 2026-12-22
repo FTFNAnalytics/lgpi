@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { FinancialChange } from "@/components/financial-change";
+import { FinancialValue } from "@/components/financial-value";
 import {
   availableFinancialYears,
   FinancialYear,
   financialByYear,
-  formatThousands,
+  getFinancialObservation,
   getMetricDefinition,
   metricCatalog,
   municipalities2023,
@@ -16,14 +18,14 @@ import {
 export function MetricExplorer() {
   const [year, setYear] = useState<FinancialYear>(2024);
   const [region, setRegion] = useState("ALL");
-  const seededMetric = financialByYear[2024][0]?.metric ?? metricCatalog[0].key;
-  const [metric, setMetric] = useState(seededMetric);
+  const [metric, setMetric] = useState("total_revenue");
 
   const rows = useMemo(() => (
     financialByYear[year]
       .filter((observation) => observation.metric === metric)
       .map((observation) => ({
         observation,
+        prior: year === 2024 ? getFinancialObservation(observation.municipalitySlug, 2023, metric) : undefined,
         municipality: municipalities2023.find((record) => record.slug === observation.municipalitySlug),
       }))
       .filter(row => region === "ALL" || row.municipality?.province === region)
@@ -63,17 +65,23 @@ export function MetricExplorer() {
       </div>
       {rows.length ? (
         <div className="table-wrap">
-          <table>
-            <thead><tr><th>Municipality</th><th>{year} reported value</th><th>Status</th><th>Source</th></tr></thead>
+          <table className="metric-table">
+            <thead>
+              <tr><th>Municipality</th><th>{year} value</th>
+                {year === 2024 && <><th>2023 value</th><th>Annual change</th></>}
+              </tr>
+            </thead>
             <tbody>
-              {rows.map(({ observation, municipality }) => (
+              {rows.map(({ observation, prior, municipality }) => (
                 <tr key={observation.municipalitySlug}>
                   <td>
-                    {municipality ? <Link href={"/cities/" + municipality.slug + "?year=" + year}><strong>{municipality.name}</strong></Link> : observation.municipalitySlug}
+                    {municipality ? <Link href={"/cities/" + municipality.slug + "?year=" + year}><strong>{municipality.name}, {municipality.province}</strong></Link> : observation.municipalitySlug}
                   </td>
-                  <td>{formatThousands(observation.valueThousands)}</td>
-                  <td><span className={"chip " + (observation.status === "reported" ? "good" : "pending")}>{observation.status.replaceAll("_", " ")}</span></td>
-                  <td><a className="source-link" href={observation.sourceUrl} target="_blank" rel="noreferrer">Official report ↗</a></td>
+                  <td data-label={year}><FinancialValue observation={observation} year={year} /></td>
+                  {year === 2024 && <>
+                    <td data-label="2023"><FinancialValue observation={prior} year={2023} /></td>
+                    <td data-label="Annual change"><FinancialChange prior={prior} current={observation} /></td>
+                  </>}
                 </tr>
               ))}
             </tbody>

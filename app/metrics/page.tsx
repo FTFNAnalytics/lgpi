@@ -8,7 +8,7 @@ export default function MetricsPage() {
         <div className="shell">
           <p className="eyebrow">Financial data · 2023–2024</p>
           <h1>Metric Explorer</h1>
-          <p>Explore {metricCatalog.length} financial measures by region and year. Check the status and source of each figure before comparing cities.</p>
+          <p>Explore {metricCatalog.length} financial measures by region and year. Select 2024 to see both years and the change in Canadian dollars and percent. Expand the source details for each figure.</p>
         </div>
       </section>
       <section className="section">

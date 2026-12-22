@@ -2,7 +2,8 @@ import { YearStrip } from "@/components/year-strip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FinancialValue } from "@/components/financial-value";
-import { coreMetricKeys, getFinancialChange } from "@/lib/financial-comparison";
+import { FinancialChange } from "@/components/financial-change";
+import { coreMetricKeys } from "@/lib/financial-comparison";
 import {
   getScoreComparison,
   formatPoints,
@@ -92,7 +93,7 @@ export default async function CityPage({
               <p className="eyebrow">Published scoring evidence</p>
               <h2>{year} transparency components</h2>
             </div>
-            <p>Frontier scored the {year} financial statements in its {year + 2} report. Each criterion shows points awarded out of the maximum.</p>
+            <p>The {year + 2} report covers {year} financial statements. Each criterion shows points awarded out of the maximum.</p>
           </div>
 
           {!record.transparencyPublished ? (
@@ -131,7 +132,6 @@ export default async function CityPage({
           </div>
           <div className="yoy-grid">
             {trendRows.map((row) => {
-              const { changeThousands: change, percentChange: percent, explanation } = getFinancialChange(row.prior, row.current);
               return (
                 <article className="yoy-card" key={row.metric}>
                   <span className="eyebrow">{row.definition?.label ?? row.metric}</span>
@@ -139,12 +139,7 @@ export default async function CityPage({
                     <div><small>2023</small><FinancialValue observation={row.prior} year={2023} sourceUnavailable={Boolean(getFinancialSourceUnavailable(slug, 2023))} /></div>
                     <div><small>2024</small><FinancialValue observation={row.current} year={2024} sourceUnavailable={Boolean(getFinancialSourceUnavailable(slug, 2024))} /></div>
                   </div>
-                  <p className="yoy-change">
-                    {change === null
-                      ? explanation
-                      : `${change > 0 ? "+" : change < 0 ? "−" : ""}${formatThousands(Math.abs(change))}${percent === null ? "" : ` · ${percent > 0 ? "+" : ""}${percent.toFixed(1)}%`}`}
-                  </p>
-                  {change !== null && explanation && <p className="metric-meta">{explanation}</p>}
+                  <FinancialChange prior={row.prior} current={row.current} />
                 </article>
               );
             })}
