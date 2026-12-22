@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { municipalities2023 } from "@/lib/lgpi-data";
+import { municipalities2024 } from "@/lib/lgpi-data";
 
 export function MunicipalitySearch() {
   const [query, setQuery] = useState("");
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return municipalities2023.slice(0, 8);
-    return municipalities2023
+    if (!q) return municipalities2024.slice(0, 8);
+    return municipalities2024
       .filter((record) =>
         [record.name, record.provinceName, record.province].some((value) =>
           value.toLowerCase().includes(q),
@@ -35,7 +35,7 @@ export function MunicipalitySearch() {
           {matches.length ? matches.map((record) => (
             <Link
               key={record.slug}
-              href={"/cities/" + record.slug}
+              href={"/cities/" + record.slug + "?year=2024"}
               className="city-link"
               style={{ border: 0, borderBottom: "1px solid #e7e2d8" }}
             >
@@ -43,7 +43,7 @@ export function MunicipalitySearch() {
               <span>{record.province} · {record.score === null ? "Transparency unscored" : `${record.score}/33`}</span>
             </Link>
           )) : (
-            <div className="empty-state">No 2023 LGPI municipality matches that search.</div>
+            <div className="empty-state">No LGPI municipality matches that search.</div>
           )}
         </div>
       )}

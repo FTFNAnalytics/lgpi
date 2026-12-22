@@ -2,42 +2,54 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { FinancialChange } from "@/components/financial-change";
+import { FinancialValue } from "@/components/financial-value";
 import {
   availableFinancialYears,
   FinancialYear,
   financialByYear,
-  formatThousands,
+  getFinancialObservation,
   getMetricDefinition,
   metricCatalog,
   municipalities2023,
+  provinceNames,
 } from "@/lib/lgpi-data";
 
 export function MetricExplorer() {
   const [year, setYear] = useState<FinancialYear>(2024);
-  const seededMetric = financialByYear[2024][0]?.metric ?? metricCatalog[0].key;
-  const [metric, setMetric] = useState(seededMetric);
+  const [region, setRegion] = useState("ALL");
+  const [metric, setMetric] = useState("total_revenue");
 
   const rows = useMemo(() => (
     financialByYear[year]
       .filter((observation) => observation.metric === metric)
       .map((observation) => ({
         observation,
+        prior: year === 2024 ? getFinancialObservation(observation.municipalitySlug, 2023, metric) : undefined,
         municipality: municipalities2023.find((record) => record.slug === observation.municipalitySlug),
       }))
+      .filter(row => region === "ALL" || row.municipality?.province === region)
       .sort((a, b) => (b.observation.valueThousands ?? -Infinity) - (a.observation.valueThousands ?? -Infinity))
-  ), [metric, year]);
+  ), [metric, year, region]);
 
   const definition = getMetricDefinition(metric);
 
   return (
     <>
-      <div className="two-col">
+      <div className="filters metric-filters">
         <label>
           <span className="eyebrow">Legacy LGPI metric</span>
           <select value={metric} onChange={(event) => setMetric(event.target.value)}>
             {metricCatalog.map((item) => (
               <option key={item.key} value={item.key}>{item.section} — {item.label}</option>
             ))}
+          </select>
+        </label>
+        <label>
+          <span className="eyebrow">Region</span>
+          <select value={region} onChange={event => setRegion(event.target.value)}>
+            <option value="ALL">Canada</option>
+            {Object.entries(provinceNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
         <label>
@@ -53,17 +65,23 @@ export function MetricExplorer() {
       </div>
       {rows.length ? (
         <div className="table-wrap">
-          <table>
-            <thead><tr><th>Municipality</th><th>{year} reported value</th><th>Status</th><th>Source</th></tr></thead>
+          <table className="metric-table">
+            <thead>
+              <tr><th>Municipality</th><th>{year} value</th>
+                {year === 2024 && <><th>2023 value</th><th>Annual change</th></>}
+              </tr>
+            </thead>
             <tbody>
-              {rows.map(({ observation, municipality }) => (
+              {rows.map(({ observation, prior, municipality }) => (
                 <tr key={observation.municipalitySlug}>
                   <td>
-                    {municipality ? <Link href={"/cities/" + municipality.slug}><strong>{municipality.name}</strong></Link> : observation.municipalitySlug}
+                    {municipality ? <Link href={"/cities/" + municipality.slug + "?year=" + year}><strong>{municipality.name}, {municipality.province}</strong></Link> : observation.municipalitySlug}
                   </td>
-                  <td>{formatThousands(observation.valueThousands)}</td>
-                  <td><span className={"chip " + (observation.status === "reported" ? "good" : "pending")}>{observation.status.replaceAll("_", " ")}</span></td>
-                  <td><a className="source-link" href={observation.sourceUrl} target="_blank" rel="noreferrer">Official report ↗</a></td>
+                  <td data-label={year}><FinancialValue observation={observation} year={year} /></td>
+                  {year === 2024 && <>
+                    <td data-label="2023"><FinancialValue observation={prior} year={2023} /></td>
+                    <td data-label="Annual change"><FinancialChange prior={prior} current={observation} /></td>
+                  </>}
                 </tr>
               ))}
             </tbody>
@@ -71,7 +89,7 @@ export function MetricExplorer() {
         </div>
       ) : (
         <div className="empty-state">
-          This metric is part of the reconstructed LGPI field catalogue, but no {year} observation has passed source mapping yet.
+          No {year} records for this metric in the selected region.
         </div>
       )}
     </>
