@@ -13,6 +13,7 @@ import {
   metricCatalog,
   municipalities2023,
   provinceNames,
+  previousYear,
 } from "@/lib/lgpi-data";
 
 export function MetricExplorer() {
@@ -20,17 +21,18 @@ export function MetricExplorer() {
   const [region, setRegion] = useState("ALL");
   const [metric, setMetric] = useState("total_revenue");
 
+  const priorYear = previousYear(year);
   const rows = useMemo(() => (
     financialByYear[year]
       .filter((observation) => observation.metric === metric)
       .map((observation) => ({
         observation,
-        prior: year === 2024 ? getFinancialObservation(observation.municipalitySlug, 2023, metric) : undefined,
+        prior: priorYear ? getFinancialObservation(observation.municipalitySlug, priorYear, metric) : undefined,
         municipality: municipalities2023.find((record) => record.slug === observation.municipalitySlug),
       }))
       .filter(row => region === "ALL" || row.municipality?.province === region)
       .sort((a, b) => (b.observation.valueThousands ?? -Infinity) - (a.observation.valueThousands ?? -Infinity))
-  ), [metric, year, region]);
+  ), [metric, year, priorYear, region]);
 
   const definition = getMetricDefinition(metric);
 
@@ -68,7 +70,7 @@ export function MetricExplorer() {
           <table className="metric-table">
             <thead>
               <tr><th>Municipality</th><th>{year} value</th>
-                {year === 2024 && <><th>2023 value</th><th>Annual change</th></>}
+                {priorYear && <><th>{priorYear} value</th><th>Annual change</th></>}
               </tr>
             </thead>
             <tbody>
@@ -78,8 +80,8 @@ export function MetricExplorer() {
                     {municipality ? <Link href={"/cities/" + municipality.slug + "?year=" + year}><strong>{municipality.name}, {municipality.province}</strong></Link> : observation.municipalitySlug}
                   </td>
                   <td data-label={year}><FinancialValue observation={observation} year={year} /></td>
-                  {year === 2024 && <>
-                    <td data-label="2023"><FinancialValue observation={prior} year={2023} /></td>
+                  {priorYear && <>
+                    <td data-label={priorYear}><FinancialValue observation={prior} year={priorYear} /></td>
                     <td data-label="Annual change"><FinancialChange prior={prior} current={observation} /></td>
                   </>}
                 </tr>

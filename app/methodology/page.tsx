@@ -1,6 +1,5 @@
 import {
-  financialSummary2023,
-  financialSummary2024,
+  fullHistories,
   REPORT_URL,
   REPORT_2024_URL,
   transparencyByYear,
@@ -18,7 +17,7 @@ export default function MethodologyPage() {
         <div className="shell">
           <p className="eyebrow">Methods · provenance · QA</p>
           <h1>How to read the index</h1>
-          <p>Frontier Centre publishes transparency scores. Provincial returns and audited municipal statements supply the financial figures. The year selector refers to the financial statements in both cases.</p>
+          <p>Frontier Centre publishes transparency scores. Provincial returns, archived LGPI tables and audited municipal statements supply the financial figures. The year selector refers to the financial statements in both cases.</p>
         </div>
       </section>
       <section className="section">
@@ -37,9 +36,24 @@ export default function MethodologyPage() {
             </table>
           </div>
 
-          <h2>2023–2024 financial coverage</h2>
+          <h2>2020–2024 financial coverage</h2>
           <p>
-            The product universe contains {TARGET_MUNICIPALITIES} municipalities. The 2023 layer contains {financialSummary2023.observationCount.toLocaleString("en-CA")} source-backed observations across {financialSummary2023.municipalitiesWithObservations} municipalities; the 2024 layer contains {financialSummary2024.observationCount.toLocaleString("en-CA")} observations across {financialSummary2024.municipalitiesWithObservations} municipalities. Hamilton is explicitly source unavailable in Ontario rather than being represented with zeroes.
+            Of {TARGET_MUNICIPALITIES} profiles, {fullHistories.length} have figures for all five years for revenue, spending, long-term debt, capital assets, financial assets, liabilities and net financial assets.
+            Hamilton’s financial records run through 2023. The other 49 measures depend on what each source discloses.
+          </p>
+          <p>
+            We added 102 municipalities with five years of provincial returns in Alberta, British Columbia, Ontario and Quebec. The selection reflects data availability and includes towns and districts.
+            Ontario debt and Charlottetown’s 2023 and 2024 revenue are provisional because the source definitions need review.
+          </p>
+          <p>
+            For 2020–2022 outside these four provinces, the original LGPI financial tables supply most figures.
+            Where net financial assets were blank, we subtracted liabilities from financial assets.
+            We used audited figures for Whitehorse and for Fredericton in 2020, where the archive showed zero expenses.
+          </p>
+          <h2>Which municipalities have scores?</h2>
+          <p>
+            For 2020–2022 we exclude all-zero archive rows of uncertain status. We also withhold Markham’s 2020 and Charlottetown’s 2022 scores because some components exceed their published limits.
+            Each year’s average covers only that year’s scored municipalities. Changes in the sample can affect the average.
           </p>
           <p>
             The 2025 edition includes {VERIFIED_TRANSPARENCY_TOTALS} scores for 2023 and {VERIFIED_COMPONENT_BREAKDOWNS} complete breakdowns.
@@ -52,21 +66,20 @@ export default function MethodologyPage() {
 
           <h2>Financial observations</h2>
           <p>
-            The financial model mirrors the legacy LGPI categories, but the extraction layer keeps the original municipal source beside every normalized field. A value is published only when the source concept is sufficiently aligned with the legacy LGPI field.
+            The financial model mirrors the legacy LGPI categories, but the extraction layer keeps the original municipal source beside every normalized field. Where definitions may differ, the figures carry a review flag.
           </p>
           <p>
-            Values use explicit states: <span className="codeish">reported</span>, <span className="codeish">pending_review</span>, <span className="codeish">not_reported</span>, <span className="codeish">not_applicable</span>, and <span className="codeish">source_unavailable</span>. A blank is never silently converted to zero.
+            The available states are <span className="codeish">reported</span>, <span className="codeish">pending_review</span>, <span className="codeish">not_reported</span>, <span className="codeish">not_applicable</span>, and <span className="codeish">source_unavailable</span>. A blank is never silently converted to zero.
           </p>
 
           <h2>Year-over-year change</h2>
           <p>
-            City profiles compare the same metric in 2023 and 2024 using Canadian dollars, without inflation adjustment.
-            Dollar change is the later value minus the earlier value; percentage change divides that difference by a positive earlier value.
+            City profiles compare the same metric in consecutive years using Canadian dollars, without inflation adjustment.
+            Dollar change is the later value minus the earlier value. Percentage change divides that difference by a positive earlier value.
             A zero or negative baseline has no displayed percentage change. Missing values and mappings still under review have no calculated change.
           </p>
           <p>
-            Each value retains its year, review state and source details. These are changes between the separately sourced annual observations:
-            earlier figures have not been replaced with restated comparatives from later reports. Accounting changes and municipal service responsibilities
+            Each value retains its year, review state and source details. The figures come from the available statements for each year. Whitehorse’s 2021 figures come from its 2022 comparative column. Accounting changes and municipal service responsibilities
             should be considered before interpreting a change as improved or worsened performance.
           </p>
 

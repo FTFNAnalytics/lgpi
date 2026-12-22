@@ -2,21 +2,25 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { municipalities2024 } from "@/lib/lgpi-data";
+type SearchRecord = { slug: string; name: string; province: string; provinceName: string; score: number | null };
 
-export function MunicipalitySearch() {
+function normalize(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+export function MunicipalitySearch({ records }: { records: SearchRecord[] }) {
   const [query, setQuery] = useState("");
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return municipalities2024.slice(0, 8);
-    return municipalities2024
+    const q = normalize(query.trim());
+    if (!q) return records.slice(0, 8);
+    return records
       .filter((record) =>
         [record.name, record.provinceName, record.province].some((value) =>
-          value.toLowerCase().includes(q),
+          normalize(value).includes(q),
         ),
       )
       .slice(0, 8);
-  }, [query]);
+  }, [records, query]);
 
   return (
     <div>

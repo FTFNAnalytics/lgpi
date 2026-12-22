@@ -1,7 +1,8 @@
 import { YearStrip } from "@/components/year-strip";
 import Link from "next/link";
 import {
-  FinancialYear,
+  selectedYear, fullHistories, historyMetrics, numericCoverage,
+  availableFinancialYears, municipalitiesByYear, financialByYear,
   getFinancialCoverageByProvince,
   getFinancialSummary,
   TARGET_MUNICIPALITIES,
@@ -14,7 +15,7 @@ export default async function CoveragePage({
   searchParams: Promise<{ year?: string }>;
 }) {
   const query = await searchParams;
-  const year: FinancialYear = Number(query.year) === 2023 ? 2023 : 2024;
+  const year = selectedYear(query.year);
   const summary = getFinancialSummary(year);
   const scores = transparencyByYear[year];
   const coverage = getFinancialCoverageByProvince(year);
@@ -23,10 +24,10 @@ export default async function CoveragePage({
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">2023–2024 reconstruction · national status</p>
+          <p className="eyebrow">2020–2024 · Canada</p>
           <h1>Coverage</h1>
           <p>
-            Switch years to see how many municipalities have financial records and how many received a published transparency score.
+            {fullHistories.length} municipalities have all seven core figures across five years. Hamilton has four years of financial records, through 2023.
           </p>
         </div>
       </section>
@@ -37,8 +38,8 @@ export default async function CoveragePage({
         <div className="shell">
           <div className="stat-grid">
             <div className="stat">
-              <strong>{TARGET_MUNICIPALITIES}/99</strong>
-              <span>municipalities represented in the product</span>
+              <strong>{TARGET_MUNICIPALITIES}</strong>
+              <span>municipal profiles</span>
             </div>
             <div className="stat">
               <strong>{summary.municipalitiesWithObservations}</strong>
@@ -54,15 +55,45 @@ export default async function CoveragePage({
             </div>
           </div>
 
+          <div className="section-heading" style={{marginTop: 38}}>
+            <div>
+              <p className="eyebrow">Five-year financial history</p>
+              <h2>Coverage by year</h2>
+            </div>
+            <p>The seven measures cover revenue, spending, capital assets, long-term debt, financial assets, liabilities and net financial assets. Other fields vary by municipality.</p>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Year</th><th>All seven figures</th><th>All seven accepted</th><th>Figures under review</th><th>Transparency scores</th></tr>
+              </thead>
+              <tbody>
+                {availableFinancialYears.map(y => {
+                  const complete = municipalitiesByYear[y].filter(r => numericCoverage(r.slug, y) === historyMetrics.length);
+                  const pending = financialByYear[y].filter(r => historyMetrics.includes(r.metric) && r.status === "pending_review");
+                  const reviewing = new Set(pending.map(r => r.municipalitySlug));
+                  return (
+                    <tr key={y}>
+                      <th scope="row"><Link href={"/coverage?year=" + y}>{y}</Link></th>
+                      <td>{complete.length}</td>
+                      <td>{complete.filter(r => !reviewing.has(r.slug)).length}</td>
+                      <td>{pending.length}</td>
+                      <td><Link href={"/transparency?year=" + y}>{transparencyByYear[y].length}</Link></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p>Ontario long-term debt and Charlottetown’s 2023 and 2024 revenue are under review. These values appear in the totals for availability. We withhold changes that depend on them.</p>
+          <a className="button ink" href="/financial-history.csv" download>Download financial data · CSV</a>
           <div className="coverage-band">
             <div>
-              <span className="chip good">Resolved source pass</span>
-              <h2>Every municipality has a resolved {year} financial-data status.</h2>
+              <span className="chip good">{year} · All measures</span>
+              <h2>How many figures can you compare?</h2>
               <p>
-                {summary.municipalitiesWithObservations} municipalities have financial observations.
-                {summary.sourceUnavailableCount > 0
-                  ? " Hamilton remains source unavailable in Ontario's FIR and is not treated as zero."
-                  : " No municipality is represented with fabricated zeroes."}
+                Annual changes require accepted figures in consecutive years. Records include source fields that were left blank.
+                {summary.sourceUnavailableCount > 0 && " The Ontario return used here lacks Hamilton’s 2024 figures."}
               </p>
             </div>
             <div className="coverage-band-stats">
@@ -83,8 +114,7 @@ export default async function CoveragePage({
               <h2>National source coverage</h2>
             </div>
             <p>
-              Structured provincial returns are used where available; official audited municipal
-              statements are used for the remaining jurisdictions.
+              Financial figures come from provincial returns, municipal financial statements and archived LGPI tables.
             </p>
           </div>
 
@@ -144,13 +174,13 @@ export default async function CoveragePage({
               <span className="chip good">Preserved</span>
               <h2 style={{ marginTop: 14 }}>Transparency year</h2>
               <p>
-                Frontier excluded Quebec from both editions and Hamilton from 2024. The original 2023 table includes Hamilton with zero points.
+                Frontier excluded Quebec in 2023 and 2024 and Hamilton in 2024. The original 2023 table includes Hamilton with zero points.
               </p>
             </article>
           </div>
 
           <div className="hero-actions" style={{ marginTop: 28 }}>
-            <Link className="button ink" href="/cities">Browse all 99 profiles</Link>
+            <Link className="button ink" href="/cities">Browse all {TARGET_MUNICIPALITIES} profiles</Link>
             <Link className="button ink" href="/methodology">Review methodology</Link>
           </div>
         </div>

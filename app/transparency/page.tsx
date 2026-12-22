@@ -1,9 +1,11 @@
 import { TransparencyTable } from "@/components/transparency-table";
+import { archiveUrl } from "@/lib/history";
+import { selectedYear } from "@/lib/lgpi-data";
 import { YearStrip } from "@/components/year-strip";
 import { REPORT_URL, REPORT_2024_URL, transparencyByYear, getScoreComparison } from "@/lib/lgpi-data";
 
 export default async function TransparencyPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
-  const year = (await searchParams).year === "2023" ? 2023 : 2024;
+  const year = selectedYear((await searchParams).year);
   const scores = transparencyByYear[year];
   const changes = scores.map(row => getScoreComparison(row.slug)?.change);
   const average = scores.reduce((sum, row) => sum + row.score, 0) / scores.length;
@@ -11,7 +13,7 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">Frontier Centre · {year + 2} edition</p>
+          <p className="eyebrow">Frontier Centre · {year < 2023 ? "LGPI archive" : (year + 2) + " edition"}</p>
           <h1>Transparency Index</h1>
           <p>How clearly did municipalities report their {year} finances? Ten criteria measure the quality and accessibility of financial reporting on a 33-point scale.</p>
         </div>
@@ -31,8 +33,13 @@ export default async function TransparencyPage({ searchParams }: { searchParams:
               <p>Point changes use the 2023 column in Frontier’s 2026 report. Where that column differs from the original 2023 score, both figures appear below.</p>
             </div>
           )}
-          <p>Frontier excluded Quebec’s 19 municipalities{year === 2024 ? " and Hamilton" : ""} from this edition.{" "}
-            <a className="source-link" href={year === 2024 ? REPORT_2024_URL : REPORT_URL} target="_blank" rel="noreferrer">Open the {year + 2} report ↗</a>
+          <p>
+            {year < 2023
+              ? "The archive includes all-zero rows of uncertain status. Rankings omit those rows and any scores above the criterion limits."
+              : "Only municipalities scored in the published report appear here. Financial profiles cover a wider group."}{" "}
+            <a className="source-link" href={year < 2023 ? archiveUrl(year) : year === 2024 ? REPORT_2024_URL : REPORT_URL} target="_blank" rel="noreferrer">
+              Open the {year < 2023 ? year + " archive" : (year + 2) + " report"} ↗
+            </a>
           </p>
           <TransparencyTable year={year} />
         </div>

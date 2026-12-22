@@ -34,7 +34,7 @@ export function TransparencyTable({ year }: { year: FinancialYear }) {
           <option value="ALL">All provinces and territories</option>
           {provinceOptions.map(code => <option value={code} key={code}>{provinceNames[code]}</option>)}
         </select>
-        <select aria-label="Sort municipalities" value={year === 2023 && order === "change" ? "score" : order}
+        <select aria-label="Sort municipalities" value={year !== 2024 && order === "change" ? "score" : order}
           onChange={event => setOrder(event.target.value)}>
           <option value="score">Highest score</option>
           {year === 2024 && <option value="change">Largest gain</option>}

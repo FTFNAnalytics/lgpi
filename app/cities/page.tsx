@@ -1,3 +1,4 @@
+import { selectedYear } from "@/lib/lgpi-data";
 import { YearStrip } from "@/components/year-strip";
 import Link from "next/link";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/lib/lgpi-data";
 
 export default async function CitiesPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
-  const year = (await searchParams).year === "2023" ? 2023 : 2024;
+  const year = selectedYear((await searchParams).year);
   const municipalities = municipalitiesByYear[year];
   const summary = getFinancialSummary(year);
   const provinces = [...new Set(municipalities.map((record) => record.province))].sort();
@@ -17,7 +18,7 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
     <main>
       <section className="page-hero">
         <div className="shell">
-          <p className="eyebrow">2023–2024 municipal profiles</p>
+          <p className="eyebrow">2020–2024 municipal profiles</p>
           <h1>Explore cities</h1>
           <p>Browse financial statements and transparency scores by province or territory. Choose a year to open each profile in that year.</p>
         </div>
@@ -26,7 +27,7 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
       <section className="section">
         <div className="shell">
           <div className="stat-grid" style={{ marginBottom: 42 }}>
-            <div className="stat"><strong>{TARGET_MUNICIPALITIES}/99</strong><span>municipalities represented</span></div>
+            <div className="stat"><strong>{TARGET_MUNICIPALITIES}</strong><span>municipalities represented</span></div>
             <div className="stat"><strong>{summary.municipalitiesWithObservations}</strong><span>with {year} financial observations</span></div>
             <div className="stat"><strong>{summary.observationCount.toLocaleString("en-CA")}</strong><span>{year} financial records</span></div>
             <div className="stat"><strong>{municipalities.filter(row => row.transparencyPublished).length}</strong><span>{year} transparency scores</span></div>
@@ -45,7 +46,7 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
                   {rows.map((record) => (
                     <Link className="city-link" href={"/cities/" + record.slug + "?year=" + year} key={record.slug}>
                       <strong>{record.name}</strong>
-                      <span>{record.score === null ? "Transparency unscored" : `${record.score}/33`}</span>
+                      <span>{year === 2024 && record.slug === "hamilton" ? "2020–2023 only" : record.score === null ? "Financial data" : `${record.score}/33`}</span>
                     </Link>
                   ))}
                 </div>
@@ -53,7 +54,7 @@ export default async function CitiesPage({ searchParams }: { searchParams: Promi
             );
           })}
           <div className="notice">
-            Frontier excluded Quebec from both transparency editions and Hamilton from 2024. All 19 Quebec municipalities have financial records in both years.
+            Financial coverage extends beyond the published rankings. <Link href="/coverage">View coverage by year and region →</Link>
           </div>
         </div>
       </section>

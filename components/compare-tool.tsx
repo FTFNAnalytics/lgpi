@@ -87,7 +87,7 @@ export function CompareTool() {
       </div>
 
       <h2 style={{ marginTop: 38 }}>Transparency components</h2>
-      <p className="metric-meta">Each column uses the score originally published for the selected year. A dash means Frontier excluded that municipality.</p>
+      <p className="metric-meta">Each column uses the score originally published for the selected year. A dash means there is no verified score for that year.</p>
       <div className="table-wrap">
         <table>
           <thead><tr><th>Criterion</th>
@@ -107,7 +107,7 @@ export function CompareTool() {
           </tbody>
         </table>
       </div>
-      {leftYear !== rightYear && [left, right].some(city => getScoreComparison(city.slug)?.differs) && (
+      {leftYear !== rightYear && leftYear >= 2023 && rightYear >= 2023 && [left, right].some(city => getScoreComparison(city.slug)?.differs) && (
         <p className="notice">Frontier used a different 2023 baseline for at least one of these municipalities in its 2026 report.{" "}
           <Link href="/transparency?year=2024">See the published changes</Link>.
         </p>

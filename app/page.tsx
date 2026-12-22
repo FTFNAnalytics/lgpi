@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { MunicipalitySearch } from "@/components/municipality-search";
 import {
-  financialSummary2024,
+  fullHistories,
+  municipalities2024,
+  historyMetrics,
   TARGET_MUNICIPALITIES,
   transparencyByYear,
 } from "@/lib/lgpi-data";
@@ -15,16 +17,17 @@ export default function Home() {
     <main>
       <section className="hero">
         <div className="shell">
-          <p className="eyebrow">Local Government Performance Index · 2023–2024</p>
+          <p className="eyebrow">Local Government Performance Index · 2020–2024</p>
           <h1>How does your city report its finances?</h1>
           <p className="hero-deck">
-            Explore 99 Canadian municipalities. Compare revenue, spending and debt across two years, and see how clearly each city reports its results.
+            Track five years of revenue, spending, assets and debt across {fullHistories.length} Canadian municipalities. See how clearly each reports its finances.
           </p>
           <div style={{ marginTop: 30 }}>
-            <MunicipalitySearch />
+            <MunicipalitySearch records={municipalities2024.map(({ slug, name, province, provinceName, score }) =>
+              ({ slug, name, province, provinceName, score }))} />
           </div>
           <div className="hero-actions">
-            <Link className="button primary" href="/cities">Explore all 99 municipalities</Link>
+            <Link className="button primary" href="/cities">Explore all {TARGET_MUNICIPALITIES} municipalities</Link>
             <Link className="button secondary" href="/transparency">View transparency scores</Link>
           </div>
         </div>
@@ -33,10 +36,10 @@ export default function Home() {
       <section className="section">
         <div className="shell">
           <div className="stat-grid">
-            <div className="stat"><strong>{TARGET_MUNICIPALITIES}/99</strong><span>municipalities represented</span></div>
-            <div className="stat"><strong>{financialSummary2024.municipalitiesWithObservations}</strong><span>with 2024 financial observations</span></div>
+            <div className="stat"><strong>{TARGET_MUNICIPALITIES}</strong><span>municipalities represented</span></div>
+            <div className="stat"><strong>{fullHistories.length}</strong><span>with five years of core figures</span></div>
             <div className="stat"><strong>{scores.length}</strong><span>published 2024 transparency scores</span></div>
-            <div className="stat"><strong>{financialSummary2024.observationCount.toLocaleString("en-CA")}</strong><span>2024 financial records</span></div>
+            <div className="stat"><strong>{historyMetrics.length}</strong><span>core measures tracked across all five years</span></div>
           </div>
         </div>
       </section>
@@ -72,13 +75,13 @@ export default function Home() {
             <article className="card">
               <p className="eyebrow">02</p>
               <h2>Compare municipalities</h2>
-              <p>Compare two cities side by side or follow one city from 2023 to 2024.</p>
+              <p>Compare two cities side by side or follow one city across any two years.</p>
               <Link className="card-link" href="/compare">Compare →</Link>
             </article>
             <article className="card">
               <p className="eyebrow">03</p>
               <h2>Financial explorer</h2>
-              <p>Choose a region, year and measure to compare figures from official financial statements.</p>
+              <p>Choose a region, year and measure to compare figures from municipal returns, financial statements and the LGPI archive.</p>
               <Link className="card-link" href="/metrics">Explore metrics →</Link>
             </article>
           </div>

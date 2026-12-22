@@ -512,3 +512,29 @@ input, select {
   .index-table .score { font-size: 1rem; }
   .index-table .chip { padding: 0 5px; }
 }
+
+.history-wrap { margin: 0 0 38px; }
+.history-table { font-variant-numeric: tabular-nums; font-size: .89rem; }
+.history-table td, .history-table thead th { text-align: right; white-space: nowrap; }
+.history-table th:first-child { position: sticky; left: 0; text-align: left; min-width: 106px; }
+.history-table tbody th { text-transform: none; letter-spacing: normal; font-size: .86rem; color: var(--navy); }
+.history-table .selected { background: #faf0d7; color: var(--navy); font-weight: 700; }
+.history-table thead a, .history-table a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.history-table sup { color: #885400; }
+@media (max-width: 600px) {
+  .year-nav-label { width: 100%; }
+  .year-nav { gap: 5px; }
+  .year-tab { flex: 1; min-width: 0; padding: 10px 2px; }
+  .history-table td, .history-table th { padding: 10px 8px; font-size: .79rem; }
+  .history-table tbody th { font-size: .78rem; }
+}
+@media (max-width: 600px) {
+  .history-wrap { overflow-x: visible; }
+  .history-table, .history-table tbody { display: block; }
+  .history-table thead { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
+  .history-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .history-table tr th:first-child { grid-column: 1 / -1; position: static; font-size: .92rem; }
+  .history-table td { text-align: left; white-space: normal; overflow-wrap: anywhere; font-size: .83rem; }
+  .history-table td::before { content: attr(data-year); display: block; font-size: .72rem; color: var(--muted); }
+  .history-table tbody td:last-child { grid-column: 1 / -1; }
+}

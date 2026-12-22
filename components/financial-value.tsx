@@ -17,7 +17,7 @@ export function FinancialValue({ observation, year, sourceUnavailable = false }:
           <p>{observation.sourceReportedLabel ?? observation.sourceLabel}</p>
           <p>{observation.sourceLocation}</p>
           {observation.note && <p>{observation.note}</p>}
-          <a className="source-link" href={observation.sourceUrl} target="_blank" rel="noreferrer">Open {year} official source ↗</a>
+          <a className="source-link" href={observation.sourceUrl} target="_blank" rel="noreferrer">Open {year} source ↗</a>
         </details>
       )}
     </div>

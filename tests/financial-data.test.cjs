@@ -13,13 +13,13 @@ const fixture = (year, valueThousands, extra = {}) => ({
   sourceLocation: 'Statement of operations', ...extra,
 });
 
-for (const [year, expected] of [[2023, 2981], [2024, 2987]]) {
+for (const [year, expected] of [[2020, 6630], [2021, 6670], [2022, 6670], [2023, 6289], [2024, 6265]]) {
   test(`${year}: complete recovered import, unique keys and usable provenance`, () => {
     const observations = financialByYear[year];
     const slugs = new Set(municipalities2023.map(row => row.slug));
     const metrics = new Set(metricCatalog.map(row => row.key));
     const keys = new Set();
-    assert.equal(slugs.size, 99);
+    assert.equal(slugs.size, 201);
     assert.equal(metrics.size, 56);
     assert.equal(observations.length, expected);
     for (const row of observations) {
@@ -37,11 +37,10 @@ for (const [year, expected] of [[2023, 2981], [2024, 2987]]) {
       if (['not_reported', 'not_applicable', 'source_unavailable'].includes(row.status)) assert.equal(row.valueThousands, null, `Missing data converted to a value ${key}`);
     }
     const summary = getFinancialSummary(year);
-    assert.equal(summary.municipalitiesWithObservations, 98);
-    assert.equal(summary.sourceUnavailableCount, 1);
+    assert.equal(summary.municipalitiesWithObservations, year === 2024 ? 200 : 201);
+    assert.equal(summary.sourceUnavailableCount, year === 2024 ? 1 : 0);
     assert.equal(summary.reportedCount + summary.pendingReviewCount + summary.notReportedCount, expected);
-    assert.ok(getFinancialSourceUnavailable('hamilton', year));
-    assert.equal(observations.filter(row => row.municipalitySlug === 'hamilton').length, 0);
+    assert.equal(Boolean(getFinancialSourceUnavailable('hamilton', year)), year === 2024);
     assert.equal(getFinancialCoverageByProvince(year).reduce((sum, row) => sum + row.observations, 0), expected);
     for (const city of municipalities2023) {
       const present = observations.some(row => row.municipalitySlug === city.slug);
@@ -102,7 +101,7 @@ test('real imported review flags survive the 2024 integration', () => {
 test('2023 scores preserve the original reporting year and exclusions', () => {
   assert.ok(municipalities2023.every(row => row.year === 2023));
   const quebec = municipalities2023.filter(row => row.province === 'QC');
-  assert.equal(quebec.length, 19);
+  assert.equal(quebec.length, 48);
   assert.ok(quebec.every(row => row.score === null && !row.transparencyPublished));
 });
 
@@ -111,14 +110,14 @@ const {
   getScoreComparison, getMunicipality, REPORT_2024_URL,
 } = require('../.test-build/lib/lgpi-data.js');
 
-test('both report editions reconcile every score to ten bounded components', () => {
-  for (const year of [2023, 2024]) {
+test('all five years reconcile every displayed score to ten bounded components', () => {
+  for (const year of [2020, 2021, 2022, 2023, 2024]) {
     const rows = municipalitiesByYear[year];
-    assert.equal(new Set(rows.map(row => row.slug)).size, 99);
-    assert.equal(transparencyByYear[year].length, year === 2024 ? 79 : 80);
+    assert.equal(new Set(rows.map(row => row.slug)).size, 201);
+    assert.equal(transparencyByYear[year].length, [72, 55, 38, 80, 79][year - 2020]);
     for (const row of rows) {
       assert.equal(row.year, year);
-      if (row.province === 'QC' || (row.slug === 'hamilton' && year === 2024)) {
+      if (!row.transparencyPublished) {
         assert.equal(row.score, null);
         assert.equal(row.components, null);
         assert.equal(row.transparencyPublished, false);
@@ -154,4 +153,49 @@ test('2026 regional tables retain their own baselines, changes and national tota
   assert.equal(changes.reduce((sum, c) => sum + c.change, 0), 20);
   assert.deepEqual(getScoreComparison('regina'), { original: 25, prior: 30, change: 0, differs: true });
   assert.equal(getScoreComparison('niagara-falls').change, -2);
+});
+
+test('200 municipalities have seven sourced amounts for each of five years', () => {
+  const { fullHistories, availableFinancialYears, numericCoverage, historyMetrics, previousYear, selectedYear } = require('../.test-build/lib/lgpi-data.js');
+  const { additions } = require('../.test-build/lib/history.js');
+  assert.deepEqual(availableFinancialYears, [2020, 2021, 2022, 2023, 2024]);
+  assert.equal(previousYear(2020), undefined);
+  assert.equal(selectedYear('2021'), 2021);
+  assert.equal(selectedYear('2019'), 2024);
+  assert.equal(fullHistories.length, 200);
+  assert.equal(historyMetrics.length, 7);
+  assert.equal(new Set(additions.map(a => a[0])).size, 102);
+  for (const [slug] of additions) assert.ok(fullHistories.some(r => r.slug === slug));
+  for (const year of availableFinancialYears) {
+    for (const { slug } of municipalitiesByYear[year]) {
+      const missing = year === 2024 && slug === 'hamilton';
+      assert.equal(numericCoverage(slug, year), missing ? 0 : 7, slug + year);
+      if (missing) continue;
+      const get = key => getFinancialObservation(slug, year, key).valueThousands;
+      const gap = get('financial_assets_total') - get('financial_liabilities_total') - get('net_financial_assets');
+      assert.ok(Math.abs(gap) <= 1.001, slug + year + ' balance discrepancy ' + gap);
+      for (const metric of ['total_revenue', 'total_expenditure', 'capital_assets']) {
+        assert.ok(get(metric) > 0, slug + year + metric);
+      }
+    }
+  }
+});
+
+test('archive anomalies, published zeros and corrected municipal figures stay distinct', () => {
+  const { archiveScores } = require('../.test-build/lib/history.js');
+  for (const [year, rows] of Object.entries(archiveScores)) {
+    assert.equal(Object.keys(rows).length, 96);
+    for (const [slug, values] of Object.entries(rows)) {
+      const total = values.reduce((sum, v) => sum + v, 0);
+      const invalid = (slug === 'markham' && year === '2020') || (slug === 'charlottetown' && year === '2022');
+      assert.equal(getMunicipality(slug, Number(year)).score, !total || invalid ? null : total);
+    }
+  }
+  assert.equal(getMunicipality('hamilton', 2023).score, 0);
+  assert.equal(getFinancialObservation('fredericton', 2020, 'total_expenditure').valueThousands, 138267.038);
+  assert.equal(getFinancialObservation('whitehorse', 2021, 'total_revenue').valueThousands, 105779.646);
+  assert.equal(getFinancialObservation('regina', 2023, 'capital_assets').valueThousands, 2710194);
+  for (const year of [2020, 2021, 2022, 2023, 2024]) {
+    assert.equal(getFinancialObservation('toronto', year, 'long_term_debt').status, 'pending_review');
+  }
 });

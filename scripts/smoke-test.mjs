@@ -9,8 +9,18 @@ const checks = [
   ['/cities/regina?year=2024', ['original 2023 score was 25/33', '30/33']],
   ['/cities/hamilton?year=2023', ['2023 transparency score / 33']],
   ['/cities/halifax?year=2023', ['2023 transparency components', 'Timeliness of audit opinion']],
-  ['/coverage?year=2023', ['2,981', '2023 financial observations']],
-  ['/coverage?year=2024', ['2,987', '2024 financial observations']],
+  ['/cities/airdrie?year=2020', ['Five-year financial history', '2020 financial observations']],
+  ['/cities/surrey?year=2021', ['2020 → 2021 core financial change', '2021 source details']],
+  ['/cities/mirabel?year=2022', ['2021 → 2022 core financial change', '2022 source details']],
+  ['/cities/belleville?year=2024', ['Five-year financial history', '2024 source details']],
+  ['/cities/fredericton?year=2020', ['$138,267,038']],
+  ['/cities/hamilton?year=2023', ['2023 source details']],
+  ['/transparency?year=2020', ['72 municipalities scored in 2020']],
+  ['/transparency?year=2021', ['55 municipalities scored in 2021']],
+  ['/transparency?year=2022', ['38 municipalities scored in 2022']],
+  ['/coverage?year=2020', ['6,630', 'Coverage by year']],
+  ['/coverage?year=2023', ['6,289', '2023 financial observations']],
+  ['/coverage?year=2024', ['6,265', '2024 financial observations']],
   ['/cities/calgary?year=2023', ['financial year 2023', '2023 transparency score / 33', '2023 source details']],
   ['/cities/calgary?year=2024', ['financial year 2024', '2024 transparency score / 33', '2024 source details']],
   ['/cities/toronto?year=2024', ['Mapping under review', 'change withheld']],
@@ -34,3 +44,12 @@ for (const [path, expected] of checks) {
   }
   console.log(`PASS ${path}`);
 }
+
+const download = await fetch(new URL('/financial-history.csv', base));
+assert.equal(download.status, 200);
+assert.match(download.headers.get('content-type'), /text\/csv/);
+const csv = await download.text();
+assert.ok(csv.includes('"fredericton","2020","total_expenditure","138267038","reported"'));
+assert.ok(csv.includes('"hamilton","2024","total_revenue","","source_unavailable"'));
+assert.ok(csv.includes('"toronto","2022","long_term_debt"'));
+console.log('PASS financial history CSV');
